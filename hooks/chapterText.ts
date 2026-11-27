@@ -6,13 +6,8 @@ import {
   CHAPTER_BIBLE_ID_CELL,
   CHAPTER_CACHED_AT_CELL,
 } from "@/constants/TinyBase";
-import { getChapterId } from "@/constants/ApiBibleMapping";
-import { fetchChapter, parseChapterContent, DEFAULT_BIBLE_ID } from "@/utils/apiBible";
-
-export type VerseText = {
-  verse: number;
-  text: string;
-};
+import { fetchChapterVerses, DEFAULT_BIBLE_ID } from "@/utils/apiBible";
+import type { VerseText } from "@/types";
 
 let SEVEN_DAYS_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -64,9 +59,7 @@ export function useChapterText(
       if (!store) return;
 
       try {
-        let chapterId = getChapterId(bookName, chapter);
-        let chapterData = await fetchChapter(chapterId, bibleId);
-        let verses: VerseText[] = parseChapterContent(chapterData.content);
+        let verses = await fetchChapterVerses(bookName, chapter, bibleId);
 
         if (!cancelled) {
           store.setRow(CHAPTER_TEXT_TABLE, cacheKey, {

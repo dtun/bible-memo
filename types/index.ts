@@ -33,6 +33,11 @@ type BibleBook = {
   nameLong: string;
 };
 
+export type VerseText = {
+  verse: number;
+  text: string;
+};
+
 // Verse reading tracking types
 export interface VerseReadRecord {
   book: string;

@@ -1,3 +1,5 @@
+import { getChapterId } from "@/constants/ApiBibleMapping";
+import type { VerseText } from "@/types";
 import type { ApiBibleChapter, ApiBibleChapterResponse } from "@/types/apiBible";
 
 export let API_BIBLE_BASE_URL = "https://api.scripture.api.bible/v1";
@@ -27,12 +29,12 @@ export async function fetchChapter(
 
 export function parseChapterContent(
   content: string
-): { verse: number; text: string }[] {
+): VerseText[] {
   if (!content) return [];
 
   let parts = content.split(/\[(\d+)\]/);
   // parts alternates: [preamble, "1", text, "2", text, ...]
-  let verses: { verse: number; text: string }[] = [];
+  let verses: VerseText[] = [];
 
   for (let i = 1; i < parts.length; i += 2) {
     let verseNum = parseInt(parts[i], 10);
@@ -44,4 +46,13 @@ export function parseChapterContent(
   }
 
   return verses;
+}
+
+export async function fetchChapterVerses(
+  bookName: string,
+  chapter: number,
+  bibleId: string = DEFAULT_BIBLE_ID
+): Promise<VerseText[]> {
+  let chapterData = await fetchChapter(getChapterId(bookName, chapter), bibleId);
+  return parseChapterContent(chapterData.content);
 }
