@@ -2,32 +2,14 @@ import { renderHook, waitFor } from "@testing-library/react-native";
 import { http, HttpResponse } from "msw";
 import { server } from "@/mocks/server";
 import { useChapterText } from "../chapterText";
-import { API_BIBLE_BASE_URL } from "@/utils/apiBible";
+import { chapterEndpoint, chapterResponse, mockChapterEndpoint } from "@/mocks/chapter";
 import { AllTheProviders } from "@/components/AllTheProviders";
 
 let mockChapterContent =
   "     [1] In the beginning God created the heaven and the earth.  [2] And the earth was without form, and void.";
 
 function setupMockApi(content = mockChapterContent) {
-  server.use(
-    http.get(
-      `${API_BIBLE_BASE_URL}/bibles/:bibleId/chapters/:chapterId`,
-      () => {
-        return HttpResponse.json({
-          data: {
-            id: "GEN.1",
-            bibleId: "de4e12af7f28f599-02",
-            bookId: "GEN",
-            number: "1",
-            reference: "Genesis 1",
-            content,
-            verseCount: 2,
-          },
-          meta: { fums: "", fumsId: "", fumsJsInclude: "", fumsJs: "", fumsNoScript: "" },
-        });
-      }
-    )
-  );
+  mockChapterEndpoint(content);
 }
 
 describe("useChapterText", () => {
@@ -82,7 +64,7 @@ describe("useChapterText", () => {
   it("returns error state on network failure", async () => {
     server.use(
       http.get(
-        `${API_BIBLE_BASE_URL}/bibles/:bibleId/chapters/:chapterId`,
+        chapterEndpoint,
         () => {
           return HttpResponse.error();
         }
@@ -104,7 +86,7 @@ describe("useChapterText", () => {
   it("returns error state on API error", async () => {
     server.use(
       http.get(
-        `${API_BIBLE_BASE_URL}/bibles/:bibleId/chapters/:chapterId`,
+        chapterEndpoint,
         () => {
           return new HttpResponse(null, { status: 500 });
         }
@@ -127,21 +109,10 @@ describe("useChapterText", () => {
     let fetchCount = 0;
     server.use(
       http.get(
-        `${API_BIBLE_BASE_URL}/bibles/:bibleId/chapters/:chapterId`,
+        chapterEndpoint,
         () => {
           fetchCount++;
-          return HttpResponse.json({
-            data: {
-              id: "NUM.1",
-              bibleId: "de4e12af7f28f599-02",
-              bookId: "NUM",
-              number: "1",
-              reference: "Numbers 1",
-              content: mockChapterContent,
-              verseCount: 2,
-            },
-            meta: { fums: "", fumsId: "", fumsJsInclude: "", fumsJs: "", fumsNoScript: "" },
-          });
+          return HttpResponse.json(chapterResponse(mockChapterContent));
         }
       )
     );

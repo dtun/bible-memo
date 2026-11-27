@@ -2,31 +2,13 @@ import { render, screen, fireEvent, waitFor } from "@/test-utils";
 import { http, HttpResponse } from "msw";
 import { server } from "@/mocks/server";
 import { VerseTextView } from "../VerseTextView";
-import { API_BIBLE_BASE_URL } from "@/utils/apiBible";
+import { chapterEndpoint, mockChapterEndpoint } from "@/mocks/chapter";
 
 let mockChapterContent =
   "     [1] In the beginning God created the heaven and the earth.  [2] And the earth was without form, and void.";
 
 function setupMockApi() {
-  server.use(
-    http.get(
-      `${API_BIBLE_BASE_URL}/bibles/:bibleId/chapters/:chapterId`,
-      () => {
-        return HttpResponse.json({
-          data: {
-            id: "GEN.1",
-            bibleId: "de4e12af7f28f599-02",
-            bookId: "GEN",
-            number: "1",
-            reference: "Genesis 1",
-            content: mockChapterContent,
-            verseCount: 2,
-          },
-          meta: { fums: "", fumsId: "", fumsJsInclude: "", fumsJs: "", fumsNoScript: "" },
-        });
-      }
-    )
-  );
+  mockChapterEndpoint(mockChapterContent);
 }
 
 describe("VerseTextView", () => {
@@ -124,7 +106,7 @@ describe("VerseTextView", () => {
   it("shows error state with retry button on failure", async () => {
     server.use(
       http.get(
-        `${API_BIBLE_BASE_URL}/bibles/:bibleId/chapters/:chapterId`,
+        chapterEndpoint,
         () => {
           return new HttpResponse(null, { status: 500 });
         }

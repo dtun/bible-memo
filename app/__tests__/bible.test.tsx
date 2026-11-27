@@ -1,7 +1,5 @@
 import { render, screen, fireEvent, waitFor } from "@/test-utils";
-import { http, HttpResponse } from "msw";
-import { server } from "@/mocks/server";
-import { API_BIBLE_BASE_URL } from "@/utils/apiBible";
+import { mockChapterEndpoint } from "@/mocks/chapter";
 import BibleScreen from "../bible";
 
 let mockParams = { book: "genesis", chapter: "1" };
@@ -16,25 +14,9 @@ jest.mock("expo-router", () => ({
 }));
 
 function setupMockApi() {
-  server.use(
-    http.get(
-      `${API_BIBLE_BASE_URL}/bibles/:bibleId/chapters/:chapterId`,
-      () => {
-        return HttpResponse.json({
-          data: {
-            id: "GEN.1",
-            bibleId: "de4e12af7f28f599-02",
-            bookId: "GEN",
-            number: "1",
-            reference: "Genesis 1",
-            content:
-              "     [1] In the beginning God created the heaven and the earth.",
-            verseCount: 1,
-          },
-          meta: { fums: "", fumsId: "", fumsJsInclude: "", fumsJs: "", fumsNoScript: "" },
-        });
-      }
-    )
+  mockChapterEndpoint(
+    "     [1] In the beginning God created the heaven and the earth.",
+    1
   );
 }
 
