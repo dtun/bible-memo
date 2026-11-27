@@ -1,4 +1,4 @@
-import { getChapterId } from "@/constants/ApiBibleMapping";
+import { getChapterId } from "@/constants/UsfmBooks";
 import type { VerseText } from "@/types";
 import type { ApiBibleChapter, ApiBibleChapterResponse } from "@/types/apiBible";
 

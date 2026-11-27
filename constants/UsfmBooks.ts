@@ -1,5 +1,5 @@
-// Static mapping from app's internal book names (constants/Books.ts) to API.Bible USFM IDs
-export let bookNameToApiId: Record<string, string> = {
+// Static mapping from app's internal book names (constants/Books.ts) to USFM book codes
+export let bookNameToUsfm: Record<string, string> = {
   // Old Testament
   genesis: "GEN",
   exodus: "EXO",
@@ -70,13 +70,13 @@ export let bookNameToApiId: Record<string, string> = {
   revelation: "REV",
 };
 
-// Reverse mapping: API.Bible ID → app book name
-export let apiIdToBookName: Record<string, string> = Object.fromEntries(
-  Object.entries(bookNameToApiId).map(([name, id]) => [id, name])
+// Reverse mapping: USFM book code → app book name
+export let usfmToBookName: Record<string, string> = Object.fromEntries(
+  Object.entries(bookNameToUsfm).map(([name, code]) => [code, name])
 );
 
 export function getChapterId(bookName: string, chapter: number): string {
-  return `${bookNameToApiId[bookName]}.${chapter}`;
+  return `${bookNameToUsfm[bookName]}.${chapter}`;
 }
 
 export function getVerseId(
@@ -84,5 +84,5 @@ export function getVerseId(
   chapter: number,
   verse: number
 ): string {
-  return `${bookNameToApiId[bookName]}.${chapter}.${verse}`;
+  return `${bookNameToUsfm[bookName]}.${chapter}.${verse}`;
 }
